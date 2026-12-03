@@ -17,7 +17,8 @@ from pydantic import BaseModel
 from itsdangerous import URLSafeTimedSerializer
 from loguru import logger
 
-from .database import create_db_and_tables, get_session, engine
+from .database import create_db_and_tables, get_session, engine, sqlite_file_name
+from .storage_check import db_storage_warning
 from .models import MediaItem, PreviewStatus, AppSettings, LoudnessStream
 from .scheduler import scheduler
 from .overview import overview_summary, library_connection_health
@@ -88,6 +89,10 @@ PRODUCT_NAME = "Plex Preview Generator"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_db_and_tables()
+    warning = db_storage_warning(sqlite_file_name)
+    templates.env.globals["db_storage_warning"] = warning
+    if warning:
+        logger.warning(warning)
     scheduler.start()
     yield
     scheduler.stop()
