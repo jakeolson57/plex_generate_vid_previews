@@ -1,7 +1,12 @@
 name: Publish image to GHCR
 
+# Publish only after the Test Suite has passed on a push to main.
+# Before this, the image was built straight from the push and could ship
+# even when the tests failed (e.g. the PR #6 merge on Nov 5, 2026).
 on:
-  push:
+  workflow_run:
+    workflows: ["Test Suite"]
+    types: [completed]
     branches: [main]
 
 permissions:
@@ -10,10 +15,20 @@ permissions:
 
 jobs:
   build-and-push:
+    # workflow_run fires for every completed run, pass or fail, and for
+    # pull_request runs too; only publish a passing run of a push to main.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repo
+      - name: Check out the tested commit
         uses: actions/checkout@v4
+        with:
+          # Build exactly the commit the tests ran on, not whatever main
+          # points at by the time this job starts.
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
