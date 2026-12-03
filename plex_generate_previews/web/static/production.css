@@ -238,3 +238,20 @@ dialog p {
     max-width: 100%;
   }
 }
+
+/* Shown when the database is not on a mounted volume (see storage_check.py). */
+.storage-warning {
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.storage-warning strong {
+  display: block;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
